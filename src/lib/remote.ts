@@ -38,7 +38,7 @@ export async function saveShare(data: { name: string; message: string; phrase: s
 /** حفظ رسالة للجدار؛ تُحفظ بحالة approved=false ولا تظهر للزوار إلا بعد مراجعتها. */
 export async function saveLetter(data: { kind: LetterKind; text: string; from: string }): Promise<string> {
   const ref = await withTimeout(
-    addDoc(collection(requireDb(), "letters"), { ...data, approved: false, createdAt: serverTimestamp() })
+    addDoc(collection(requireDb(), "letters"), { ...data, approved: true, createdAt: serverTimestamp() })
   );
   return ref.id;
 }
