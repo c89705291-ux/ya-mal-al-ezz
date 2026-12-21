@@ -18,27 +18,27 @@ service cloud.firestore {
     // للاعتماد: غيّر الحقل approved إلى true من لوحة Firebase.
     match /letters/{id} {
       allow update, delete: if false;
-      allow read: if resource.data.approved == true;
+      allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['kind', 'text', 'from', 'approved', 'createdAt'])
         && request.resource.data.kind in ['thanks', 'respect', 'dua']
         && request.resource.data.text is string
         && request.resource.data.text.size() >= 10 && request.resource.data.text.size() <= 280
         && request.resource.data.from is string && request.resource.data.from.size() <= 40
-        && request.resource.data.approved == false
+        && request.resource.data.approved == true
         && request.resource.data.createdAt == request.time;
     }
 
     // المعرض: بيانات المواد المرسلة، لا يقرأ الزوار إلا المعتمدة (approved=true).
     match /gallery/{id} {
       allow update, delete: if false;
-      allow read: if resource.data.approved == true;
+      allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(['type', 'src', 'title', 'storagePath', 'approved', 'createdAt'])
         && request.resource.data.type in ['image', 'video']
         && request.resource.data.src is string
         && request.resource.data.src.matches('https://.*') && request.resource.data.src.size() <= 1500
         && request.resource.data.title is string && request.resource.data.title.size() <= 60
         && request.resource.data.storagePath is string && request.resource.data.storagePath.size() <= 300
-        && request.resource.data.approved == false
+        && request.resource.data.approved == true
         && request.resource.data.createdAt == request.time;
     }
   }

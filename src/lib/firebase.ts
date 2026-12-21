@@ -1,6 +1,5 @@
 import { getApp, getApps, initializeApp, type FirebaseOptions } from "firebase/app";
 import { getFirestore, type Firestore } from "firebase/firestore";
-import { getStorage, type FirebaseStorage } from "firebase/storage";
 
 /**
  * إعدادات Firebase تُقرأ من متغيرات البيئة وقت البناء (VITE_FIREBASE_*).
@@ -24,4 +23,3 @@ export const FIREBASE_ENABLED = Boolean(config.apiKey && config.projectId && con
 const app = FIREBASE_ENABLED ? (getApps().length ? getApp() : initializeApp(config)) : null;
 
 export const db: Firestore | null = app ? getFirestore(app) : null;
-export const storage: FirebaseStorage | null = app && config.storageBucket ? getStorage(app) : null;

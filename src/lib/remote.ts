@@ -1,7 +1,6 @@
 import { addDoc, collection, getDocs, limit, query, serverTimestamp, where } from "firebase/firestore";
-import { getDownloadURL, ref as storageRef, uploadBytes } from "firebase/storage";
 import type { GalleryItem, Letter, LetterKind } from "../data/content";
-import { db, storage } from "./firebase";
+import { db } from "./firebase";
 
 const TIMEOUT_MS = 10000;
 
@@ -54,8 +53,10 @@ export async function fetchApprovedLetters(): Promise<Letter[]> {
   });
 }
 
-/** رفع الملفات يتطلب ضبط storageBucket وتفعيل Cloud Storage. */
-export const STORAGE_ENABLED = Boolean(storage);
+const CLOUD_NAME = (import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string | undefined)?.trim();
+const UPLOAD_PRESET = (import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET as string | undefined)?.trim();
+
+export const STORAGE_ENABLED = Boolean(CLOUD_NAME && UPLOAD_PRESET);
 
 export const GALLERY_ALLOWED_TYPES = [
   "image/jpeg",
@@ -67,24 +68,35 @@ export const GALLERY_ALLOWED_TYPES = [
   "video/quicktime",
 ];
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-export const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
 
-/** رفع صورة/فيديو إلى Storage وتسجيله في Firestore بانتظار المراجعة. */
 export async function uploadGalleryFile(file: File, title: string, type: "image" | "video"): Promise<void> {
-  if (!storage) throw new Error("storage-disabled");
-  const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 5).toLowerCase() || "bin";
-  const rand = Math.random().toString(36).slice(2, 10);
-  const path = `gallery/${Date.now()}-${rand}.${ext}`;
-  const r = storageRef(storage, path);
-  await uploadBytes(r, file, { contentType: file.type });
-  const src = await getDownloadURL(r);
+  if (!CLOUD_NAME || !UPLOAD_PRESET) throw new Error("upload-disabled");
+  const form = new FormData();
+  form.append("file", file);
+  form.append("upload_preset", UPLOAD_PRESET);
+  const controller = new AbortController();
+  const t = setTimeout(() => controller.abort(), 120000);
+  let res: Response;
+  try {
+    res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/${type}/upload`, {
+      method: "POST",
+      body: form,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(t);
+  }
+  if (!res.ok) throw new Error("upload-failed");
+  const out = (await res.json()) as { secure_url?: string; public_id?: string };
+  if (!out.secure_url) throw new Error("upload-failed");
   await withTimeout(
     addDoc(collection(requireDb(), "gallery"), {
       type,
-      src,
+      src: out.secure_url,
       title,
-      storagePath: path,
-      approved: false,
+      storagePath: (out.public_id ?? "").slice(0, 300),
+      approved: true,
       createdAt: serverTimestamp(),
     })
   );
@@ -96,7 +108,7 @@ export async function saveGalleryLink(data: { type: "image" | "video"; src: stri
     addDoc(collection(requireDb(), "gallery"), {
       ...data,
       storagePath: "",
-      approved: false,
+      approved: true,
       createdAt: serverTimestamp(),
     })
   );

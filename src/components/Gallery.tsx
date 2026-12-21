@@ -129,12 +129,12 @@ export function Gallery() {
     if (added.length) {
       if (!canUpload) notes.push(`أُضيف ${added.length} من الملفات إلى المعرض. تظهر لك في هذه الجلسة فقط، وتختفي عند إغلاق الصفحة.`);
       else {
-        if (uploaded) notes.push(`رُفع ${uploaded} من الملفات وهي بانتظار المراجعة، وستظهر للجميع بعد اعتمادها.`);
+        if (uploaded) notes.push(`رُفع ${uploaded} من الملفات وظهرت للجميع في المعرض.`);
         if (failed) notes.push(`تعذّر رفع ${failed} من الملفات، وتظهر لك في هذه الجلسة فقط.`);
       }
     }
     if (rejected) notes.push(`تُجوهل ${rejected} لعدم دعم صيغتها.`);
-    if (tooBig) notes.push(`تُجوهل ${tooBig} لتجاوز الحجم المسموح (الصور ١٠ م.ب، الفيديو ٣٠ م.ب).`);
+    if (tooBig) notes.push(`تُجوهل ${tooBig} لتجاوز الحجم المسموح (الصور ١٠ م.ب، الفيديو ٥٠ م.ب).`);
     setMsg({ ok: added.length > 0, text: notes.join(" ") || "لم يُضف أي ملف. اختر صورة أو مقطع فيديو." });
     setBusy(false);
     setTitle("");
@@ -178,7 +178,7 @@ export function Gallery() {
     setMsg({
       ok: true,
       text: remoteOk
-        ? "أُضيفت المادة إلى معرضك، وأُرسلت للمراجعة وستظهر للجميع بعد اعتمادها."
+        ? "أُضيفت المادة إلى المعرض وتظهر للجميع."
         : persisted
           ? "أُضيفت المادة إلى المعرض، وهي محفوظة على هذا الجهاز فقط."
           : "أُضيفت المادة لهذه الجلسة فقط.",
@@ -260,7 +260,7 @@ export function Gallery() {
                     <span className="text-lg text-gold-light">{busy ? "جارٍ الرفع..." : "اختر صورًا أو مقاطع فيديو"}</span>
                     <span className="text-sm text-ivory/55">
                       {canUpload
-                        ? "تُرفع للمراجعة ولا تظهر للجميع إلا بعد اعتمادها (صور حتى ١٠ م.ب، فيديو حتى ٣٠ م.ب)"
+                        ? "تُرفع وتظهر للجميع في المعرض (صور حتى ١٠ م.ب، فيديو حتى ٥٠ م.ب)"
                         : "تظهر في هذه الجلسة فقط ولا تُرفع إلى أي خادم"}
                     </span>
                   </label>
@@ -334,7 +334,7 @@ export function Gallery() {
         {items.length === 0 && <p className="mt-12 text-center text-ivory/60">لا توجد مواد في هذا التصنيف بعد.</p>}
 
         <p className="mt-10 text-center text-sm text-ivory/45">
-          بعض الصور والمقاطع من مكتبة <span dir="ltr">Pexels</span>. {REMOTE_SAVE_ENABLED ? "المواد التي ترسلها تُراجع قبل ظهورها للجميع." : "المواد التي تضيفها بنفسك تظهر لك وحدك على هذا الجهاز."}
+          بعض الصور والمقاطع من مكتبة <span dir="ltr">Pexels</span>. {REMOTE_SAVE_ENABLED ? "المواد التي ترسلها تظهر للجميع في المعرض." : "المواد التي تضيفها بنفسك تظهر لك وحدك على هذا الجهاز."}
         </p>
       </div>
 
