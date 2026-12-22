@@ -23,3 +23,6 @@ export const FIREBASE_ENABLED = Boolean(config.apiKey && config.projectId && con
 const app = FIREBASE_ENABLED ? (getApps().length ? getApp() : initializeApp(config)) : null;
 
 export const db: Firestore | null = app ? getFirestore(app) : null;
+
+import { getAuth, type Auth } from "firebase/auth";
+export const auth: Auth | null = app ? getAuth(app) : null;

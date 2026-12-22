@@ -124,3 +124,8 @@ export async function fetchApprovedGallery(): Promise<GalleryItem[]> {
     return { id: d.id, type: v.type, src: v.src, title: v.title };
   });
 }
+
+import { deleteDoc, doc } from "firebase/firestore";
+export async function deleteEntry(kind: "shares" | "letters" | "gallery", id: string): Promise<void> {
+  await deleteDoc(doc(requireDb(), kind, id));
+}
