@@ -1,4 +1,5 @@
 import { NAV_ITEMS } from "../data/content";
+import { AdminBar } from "./AdminBar";
 
 export function Footer() {
   return (
@@ -22,6 +23,7 @@ export function Footer() {
         <p className="mt-4 text-lg text-ivory/80">مشرفة النشاط / وفاء علي</p>
         <p className="mt-2 text-lg text-ivory/80">مديرة المدرسة / فاطمة العمري</p>
       </div>
+      <AdminBar />
     </footer>
   );
 }

@@ -18,3 +18,10 @@ export async function adminLogin() {
 export async function adminLogout() {
   if (auth) await signOut(auth);
 }
+
+import { useEffect as _useEffect, useState as _useState } from "react";
+export function useIsAdmin(): boolean {
+  const [ok, setOk] = _useState(false);
+  _useEffect(() => watchAdmin((v) => setOk(v)), []);
+  return ok;
+}
